@@ -1,0 +1,10 @@
+services:
+  # BACKEND SERVER SERVICE
+  backend:
+    # DOCKERFILE LOCATION
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # ENV FILE LOCATION
+    env_file: "${BF_ENV_FILE:-../shell_scripts/.env}"
+    

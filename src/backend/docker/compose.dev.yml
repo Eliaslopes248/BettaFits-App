@@ -1,0 +1,56 @@
+services:
+  # DATABASE
+  database:
+    # DOCKER IMAGE
+    image: mysql:8.4
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    
+    # ENV VARIABLES
+    environment:
+      # CREDENTIALS
+      MYSQL_DATABASE: bettafits
+      MYSQL_USER: bettafits_user
+      MYSQL_PASSWORD: bettafits_dev_pw123
+      MYSQL_ROOT_PASSWORD: bettafits_root_pw123
+
+    # LOCAL DATA STORAGE
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql:/docker-entrypoint-initdb.d:ro
+
+  # BACKEND SERVER SERVICE
+  backend:
+    # DOCKERFILE LOCATION
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # ENV FILE LOCATION
+    env_file: "${BF_ENV_FILE:-../shell_scripts/.env}"
+
+    # ENV VARIABLES
+    environment:
+      # CREDENTIALS
+      MYSQL_DATABASE: bettafits
+      MYSQL_USER: bettafits_user
+      MYSQL_PASSWORD: bettafits_dev_pw123
+      MYSQL_ROOT_PASSWORD: bettafits_root_pw123
+      MYSQL_HOST: database
+
+    # ENSURE DATABASE IS CREATED
+    depends_on:
+      database:
+        condition: service_healthy
+
+
+# VOLUMES
+volumes:
+  mysql-data:
+
+    
